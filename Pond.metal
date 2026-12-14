@@ -120,6 +120,19 @@ vertex Ray sunRay(uint id [[vertex_id]],constant Params &u [[buffer(0)]],texture
     uint2 coord=uint2(id%n,id/n);
     float2 p=float2(coord)/float(n-1)-.5;
     float3 w=float3(water.read(coord).xyz);
+    // Resolve short waves in the sunlight pass only. Their small heights
+    // barely move the surface, but their curvature splits the larger folds.
+    float t=u.clock.x;
+    float2 fine=0.;
+    for(int i=0;i<10;i++){
+        float a=2.4*i+.82;
+        float2 d=float2(cos(a),sin(a));
+        float k=68.+7.*i;
+        float phase=k*dot(d,p*u.eye.w)-sqrt(9.81*k)*t*.285+float(i*i);
+        float slope=.0105*82./k;
+        fine+=d*cos(phase)*slope;
+    }
+    w.xy+=fine*u.clock.z;
     float3 dir=refract(-u.sun.xyz,normalize(float3(-w.xy,1)),eta);
     float2 hit=p+(receiver-u.clock.y-w.z)*dir.xy/dir.z/u.eye.w;
     return {float4(hit*float2(2,-2),0,1),p};
@@ -148,7 +161,7 @@ float3 caustic(texture2d<half> light,float2 p,float2 shift,float span){
     for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
         float2 delta=float2(i,j);
         float w=(i==0?2.:1.)*(j==0?2.:1.);
-        float v=float(light.sample(linearSampler,q+delta*1.08/float(LIGHT_SIZE)).r);
+        float v=float(light.sample(linearSampler,q+delta*.78/float(LIGHT_SIZE)).r);
         float offset=dot(delta,shift);
         sum+=v*w*float3(1.-offset,1.,1.+offset);
     }
@@ -267,7 +280,7 @@ fragment float4 scene(Screen in [[stage_in]],constant Params &u [[buffer(0)]],
     // Project the rock back to the receiver plane along the mean refracted ray.
     float2 projected=hit.xy+(receiver-hit.z)*L.xy/L.z;
     float3 focus=caustic(light,projected,L.xy*.88,u.eye.w);
-    float3 direct=float3(1.39,1.22,1.005)*pow(focus,1.34)*shadow*saturate(dot(normal,L));
+    float3 direct=float3(1.39,1.22,1.005)*pow(focus,1.10)*shadow*saturate(dot(normal,L));
     float2 canopy=hit.xy+L.xy*(1.2-hit.z)/L.z;
     float shade=fbm(canopy*2.65);
     float shadeMask=smoothstep(.51,.79,min(.80,.52*length(hit.xy*float2(.78,1.10)))+.99*(shade-.5));
