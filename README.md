@@ -4,6 +4,14 @@ A shallow pond rendered locally with C++17, Objective-C++ and Metal. The include
 
 ![Sunlight on the pond floor](Screenshots/Sunpool.png)
 
+## Personal Notes at Beginning
+
+About 3 years ago, my friends and I spend over 2 weeks reading dozens pages of pdf and debugging KD-trees for the computer graphics final project, just for several static pictures of caustic effects. But we failed at the time of submission, perhaps some memory related bug. 
+
+Today, Dec 13th 2026, with a few sentences, GPT-6.3 Astra build this interactive pond in under 20 minutes, using less than 20% of my five hour allowance. 
+
+Anyone today with access to a capable AI coding agent could make one. It is amazing but also frustrating. 
+
 ## Run
 
 Double-click **Sunpool.app** in Finder. If an older test window is open, quit it with **⌘Q** first. The shader compiles and the pond bed is generated at launch.
